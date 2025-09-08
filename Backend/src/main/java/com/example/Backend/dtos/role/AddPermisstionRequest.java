@@ -1,16 +1,19 @@
 package com.example.Backend.dtos.role;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
+import java.util.Set;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class AddPermisstionRequest {
-    private List<String> permissions;
+
+    @NotNull(message = "At least one permission code is required")
+    private Set<String> permissions;
 }

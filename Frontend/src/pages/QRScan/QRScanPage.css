@@ -1,0 +1,420 @@
+/* QR Scan Page Styles */
+.qr-scan-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.qr-scan-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.back-button {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.back-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateX(-2px);
+}
+
+.qr-scan-header h1 {
+  margin: 0;
+  color: white;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Loading State */
+.search-loading {
+  text-align: center;
+  color: white;
+  padding: 40px 20px;
+}
+
+.search-loading .spinner {
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+  color: #4ade80;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.search-loading h2 {
+  margin: 16px 0 8px 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.search-loading p {
+  margin: 0;
+  opacity: 0.8;
+  font-size: 16px;
+}
+
+/* Search Result */
+.search-result {
+  padding: 20px;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.result-success {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.result-error {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.success-icon {
+  color: #10b981;
+  margin-bottom: 16px;
+}
+
+.error-icon {
+  color: #ef4444;
+  margin-bottom: 16px;
+}
+
+.result-success h2,
+.result-error h2 {
+  margin: 16px 0;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.result-error p {
+  color: #6b7280;
+  margin-bottom: 24px;
+  font-size: 16px;
+}
+
+/* Warranty Info */
+.warranty-info {
+  margin: 24px 0;
+}
+
+.warranty-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: left;
+}
+
+.warranty-card h3 {
+  margin: 0 0 16px 0;
+  color: #1e293b;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.warranty-details p {
+  margin: 8px 0;
+  color: #475569;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.warranty-details strong {
+  color: #1e293b;
+  font-weight: 500;
+  min-width: 120px;
+}
+
+.status {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.status.active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Result Actions */
+.result-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: #3b82f6;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: #6b7280;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #4b5563;
+  transform: translateY(-1px);
+}
+
+/* Content */
+.qr-scan-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.scan-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 40px;
+  color: white;
+}
+
+.qr-icon {
+  color: rgba(255, 255, 255, 0.9);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+}
+
+.scan-intro h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.scan-intro p {
+  margin: 0;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+/* Open Scanner Button */
+.open-scanner-btn {
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  border-radius: 16px;
+  padding: 16px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #667eea;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.3s;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  margin-bottom: 40px;
+}
+
+.open-scanner-btn:hover {
+  background: white;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.open-scanner-btn:active {
+  transform: translateY(0);
+}
+
+/* Tips Section */
+.scan-tips {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  max-width: 500px;
+  width: 100%;
+}
+
+.scan-tips h3 {
+  margin: 0 0 16px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.scan-tips ul {
+  margin: 0;
+  padding-left: 20px;
+  text-align: left;
+}
+
+.scan-tips li {
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.5;
+}
+
+.scan-tips li:last-child {
+  margin-bottom: 0;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .qr-scan-header {
+    padding: 16px 20px;
+  }
+
+  .qr-scan-header h1 {
+    font-size: 20px;
+  }
+
+  .qr-scan-content {
+    padding: 30px 20px;
+  }
+
+  .scan-intro h2 {
+    font-size: 24px;
+  }
+
+  .scan-intro p {
+    font-size: 15px;
+  }
+
+  .open-scanner-btn {
+    padding: 14px 28px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+
+  .scan-tips {
+    padding: 20px;
+  }
+
+  .scan-tips h3 {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .qr-scan-header {
+    padding: 12px 16px;
+  }
+
+  .back-button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .qr-scan-header h1 {
+    font-size: 18px;
+  }
+
+  .qr-scan-content {
+    padding: 20px 16px;
+  }
+
+  .scan-intro {
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+
+  .qr-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .scan-intro h2 {
+    font-size: 20px;
+  }
+
+  .scan-intro p {
+    font-size: 14px;
+  }
+
+  .open-scanner-btn {
+    padding: 12px 24px;
+    font-size: 14px;
+    margin-bottom: 30px;
+  }
+
+  .scan-tips {
+    padding: 16px;
+  }
+
+  .scan-tips h3 {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .scan-tips li {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+}

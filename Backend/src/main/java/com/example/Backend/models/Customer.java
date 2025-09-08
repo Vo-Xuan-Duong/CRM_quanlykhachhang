@@ -1,86 +1,118 @@
 package com.example.Backend.models;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Set;
+
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
-@Entity
-@Table(name = "customers")
 @Data
+@Entity
+@Table(name = "customer")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Customer {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
-    private String firstName;
+    @NotBlank(message = "Full name is required")
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
 
-    @Column(nullable = false, length = 100)
-    private String lastName;
+    @NotBlank(message = "Phone is required")
+    @Pattern(regexp = "^\\+?[0-9\\s\\-()]{8,20}$", message = "Phone format is invalid")
+    @Column(nullable = false, unique = true)
+    private String phone;
 
-    @Column(unique = true, nullable = false, length = 15)
-    private String phoneNumber;
-
-    @Column(unique = true, length = 100)
+    @Email(message = "Email format is invalid")
     private String email;
 
-    @Column(columnDefinition = "TEXT")
-    private String address;
-
-    @Column
-    private LocalDate dateOfBirth;
-
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Gender gender;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    private String address;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
-    private CustomerStatus status = CustomerStatus.ACTIVE;
+    private CustomerTier tier = CustomerTier.REGULAR;
 
-    @Column(length = 50)
-    private String city;
-
-    @Column(length = 50)
-    private String district;
-
-    @Column(length = 10)
-    private String postalCode;
-
-    @Column(columnDefinition = "TEXT")
     private String notes;
 
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<Order> orders;
-
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<CustomerInteraction> interactions;
+    @Column(name = "is_active", nullable = false)
+    @Builder.Default
+    private Boolean isActive = true;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(nullable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public enum Gender {
-        MALE, FEMALE, OTHER
+    @Column(name = "loyalty_points")
+    @Builder.Default
+    private Integer loyaltyPoints = 0;
+
+    @ManyToMany
+    @JoinTable(
+        name = "customer_tag",
+        joinColumns = @JoinColumn(name = "customer_id"),
+        inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags;
+
+    @Getter
+    public enum CustomerTier {
+        REGULAR("regular"),
+        VIP("vip"),
+        POTENTIAL("potential");
+
+        private final String value;
+
+        CustomerTier(String value) {
+            this.value = value;
+        }
     }
 
-    public enum CustomerStatus {
-        ACTIVE, INACTIVE, VIP, BLACKLISTED
+    @Getter
+    public enum Gender {
+        NAM("Nam"),
+        NU("Nữ"),
+        KHAC("Khác");
+
+        private final String value;
+
+        Gender(String value) {
+            this.value = value;
+        }
     }
 }

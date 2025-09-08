@@ -1,200 +1,212 @@
 package com.example.Backend.controllers;
 
 import com.example.Backend.dtos.ResponseData;
-import com.example.Backend.dtos.warranty.WarrantyCreateDTO;
-import com.example.Backend.dtos.warranty.WarrantyResponseDTO;
+import com.example.Backend.dtos.warranty.WarrantyRequest;
+import com.example.Backend.dtos.warranty.WarrantyResponse;
 import com.example.Backend.models.Warranty;
 import com.example.Backend.services.WarrantyService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/warranties")
+@RequestMapping("/api/v1/warranties")
 @RequiredArgsConstructor
-@Slf4j
-@Tag(name = "Warranty Management", description = "APIs for managing product warranties")
+@Tag(name = "Warranty", description = "Warranty Management API")
 public class WarrantyController {
 
     private final WarrantyService warrantyService;
 
     @PostMapping
-    @Operation(summary = "Create new warranty", description = "Create a new product warranty")
     @PreAuthorize("hasAuthority('WARRANTY_CREATE')")
-    public ResponseEntity<ResponseData<WarrantyResponseDTO>> createWarranty(
-            @Valid @RequestBody WarrantyCreateDTO createDTO,
-            Authentication authentication) {
-        log.info("Creating warranty for product ID: {}", createDTO.getProductId());
-
-        // Get current user ID from authentication
-        Long currentUserId = getCurrentUserId(authentication);
-
-        WarrantyResponseDTO warranty = warrantyService.createWarranty(createDTO, currentUserId);
-
+    @Operation(summary = "Create new warranty")
+    public ResponseEntity<ResponseData<WarrantyResponse>> createWarranty(
+            @Valid @RequestBody WarrantyRequest request) {
+        WarrantyResponse response = warrantyService.createWarranty(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ResponseData.<WarrantyResponseDTO>builder()
+                .body(ResponseData.<WarrantyResponse>builder()
                         .status(HttpStatus.CREATED.value())
                         .message("Warranty created successfully")
-                        .data(warranty)
+                        .data(response)
                         .build());
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get warranty by ID", description = "Retrieve warranty information by ID")
-    @PreAuthorize("hasAuthority('WARRANTY_READ')")
-    public ResponseEntity<ResponseData<WarrantyResponseDTO>> getWarrantyById(
-            @Parameter(description = "Warranty ID") @PathVariable Long id) {
-        log.info("Getting warranty with ID: {}", id);
-
-        WarrantyResponseDTO warranty = warrantyService.getWarrantyById(id);
-
-        return ResponseEntity.ok(ResponseData.<WarrantyResponseDTO>builder()
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get warranty by ID")
+    public ResponseEntity<ResponseData<WarrantyResponse>> getWarrantyById(@PathVariable Long id) {
+        WarrantyResponse response = warrantyService.getWarrantyById(id);
+        return ResponseEntity.ok(ResponseData.<WarrantyResponse>builder()
                 .status(HttpStatus.OK.value())
                 .message("Warranty retrieved successfully")
-                .data(warranty)
+                .data(response)
                 .build());
     }
 
-    @GetMapping("/number/{warrantyNumber}")
-    @Operation(summary = "Get warranty by number", description = "Retrieve warranty information by warranty number")
-    @PreAuthorize("hasAuthority('WARRANTY_READ')")
-    public ResponseEntity<ResponseData<WarrantyResponseDTO>> getWarrantyByNumber(
-            @Parameter(description = "Warranty number") @PathVariable String warrantyNumber) {
-        log.info("Getting warranty with number: {}", warrantyNumber);
-
-        WarrantyResponseDTO warranty = warrantyService.getWarrantyByNumber(warrantyNumber);
-
-        return ResponseEntity.ok(ResponseData.<WarrantyResponseDTO>builder()
+    @GetMapping("/code/{warrantyCode}")
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get warranty by warranty code")
+    public ResponseEntity<ResponseData<WarrantyResponse>> getWarrantyByCode(@PathVariable String warrantyCode) {
+        WarrantyResponse response = warrantyService.getWarrantyByCode(warrantyCode);
+        return ResponseEntity.ok(ResponseData.<WarrantyResponse>builder()
                 .status(HttpStatus.OK.value())
                 .message("Warranty retrieved successfully")
-                .data(warranty)
+                .data(response)
                 .build());
     }
 
-    @GetMapping("/search")
-    @Operation(summary = "Search warranties", description = "Search warranties by keyword")
-    @PreAuthorize("hasAuthority('WARRANTY_READ')")
-    public ResponseEntity<ResponseData<Page<WarrantyResponseDTO>>> searchWarranties(
-            @Parameter(description = "Search keyword") @RequestParam(required = false) String keyword,
-            @Parameter(description = "Page number (0-based)") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "Page size") @RequestParam(defaultValue = "20") int size,
-            @Parameter(description = "Sort field") @RequestParam(defaultValue = "createdAt") String sortBy,
-            @Parameter(description = "Sort direction") @RequestParam(defaultValue = "desc") String sortDir) {
-
-        Sort sort = sortDir.equalsIgnoreCase("desc") ?
-                Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        Page<WarrantyResponseDTO> warranties = warrantyService.searchWarranties(keyword, pageable);
-
-        return ResponseEntity.ok(ResponseData.<Page<WarrantyResponseDTO>>builder()
+    @GetMapping
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get all warranties with pagination")
+    public ResponseEntity<ResponseData<Page<WarrantyResponse>>> getAllWarranties(
+            @PageableDefault(page = 0, size = 10, sort = "startDate", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<WarrantyResponse> response = warrantyService.getAllWarranties(pageable);
+        return ResponseEntity.ok(ResponseData.<Page<WarrantyResponse>>builder()
                 .status(HttpStatus.OK.value())
                 .message("Warranties retrieved successfully")
-                .data(warranties)
+                .data(response)
                 .build());
     }
 
     @GetMapping("/customer/{customerId}")
-    @Operation(summary = "Get warranties by customer", description = "Get all warranties for a specific customer")
-    @PreAuthorize("hasAuthority('WARRANTY_READ')")
-    public ResponseEntity<ResponseData<Page<WarrantyResponseDTO>>> getWarrantiesByCustomer(
-            @Parameter(description = "Customer ID") @PathVariable Long customerId,
-            @Parameter(description = "Page number (0-based)") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "Page size") @RequestParam(defaultValue = "20") int size) {
-
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        Page<WarrantyResponseDTO> warranties = warrantyService.getWarrantiesByCustomer(customerId, pageable);
-
-        return ResponseEntity.ok(ResponseData.<Page<WarrantyResponseDTO>>builder()
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get warranties by customer")
+    public ResponseEntity<ResponseData<List<WarrantyResponse>>> getWarrantiesByCustomer(
+            @PathVariable Long customerId) {
+        List<WarrantyResponse> response = warrantyService.getWarrantiesByCustomer(customerId);
+        return ResponseEntity.ok(ResponseData.<List<WarrantyResponse>>builder()
                 .status(HttpStatus.OK.value())
-                .message("Customer warranties retrieved successfully")
-                .data(warranties)
+                .message("Warranties by customer retrieved successfully")
+                .data(response)
                 .build());
     }
 
-    @GetMapping("/status/{status}")
-    @Operation(summary = "Get warranties by status", description = "Get warranties by status")
-    @PreAuthorize("hasAuthority('WARRANTY_READ')")
-    public ResponseEntity<ResponseData<Page<WarrantyResponseDTO>>> getWarrantiesByStatus(
-            @Parameter(description = "Warranty status") @PathVariable Warranty.WarrantyStatus status,
-            @Parameter(description = "Page number (0-based)") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "Page size") @RequestParam(defaultValue = "20") int size) {
-
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        Page<WarrantyResponseDTO> warranties = warrantyService.getWarrantiesByStatus(status, pageable);
-
-        return ResponseEntity.ok(ResponseData.<Page<WarrantyResponseDTO>>builder()
+    @GetMapping("/status")
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get warranties by status")
+    public ResponseEntity<ResponseData<List<WarrantyResponse>>> getWarrantiesByStatus(
+            @RequestParam("status") Warranty.WarrantyStatus status) {
+        List<WarrantyResponse> response = warrantyService.getWarrantiesByStatus(status);
+        return ResponseEntity.ok(ResponseData.<List<WarrantyResponse>>builder()
                 .status(HttpStatus.OK.value())
-                .message("Warranties retrieved successfully")
-                .data(warranties)
+                .message("Warranties by status retrieved successfully")
+                .data(response)
                 .build());
     }
 
     @GetMapping("/expiring")
-    @Operation(summary = "Get expiring warranties", description = "Get warranties expiring within specified days")
-    @PreAuthorize("hasAuthority('WARRANTY_READ')")
-    public ResponseEntity<ResponseData<List<WarrantyResponseDTO>>> getExpiringWarranties(
-            @Parameter(description = "Number of days") @RequestParam(defaultValue = "30") int days) {
-
-        List<WarrantyResponseDTO> warranties = warrantyService.getExpiringWarranties(days);
-
-        return ResponseEntity.ok(ResponseData.<List<WarrantyResponseDTO>>builder()
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get warranties expiring within days")
+    public ResponseEntity<ResponseData<List<WarrantyResponse>>> getWarrantiesExpiringWithinDays(
+            @RequestParam(defaultValue = "30") int days) {
+        List<WarrantyResponse> response = warrantyService.getWarrantiesExpiringWithinDays(days);
+        return ResponseEntity.ok(ResponseData.<List<WarrantyResponse>>builder()
                 .status(HttpStatus.OK.value())
                 .message("Expiring warranties retrieved successfully")
-                .data(warranties)
+                .data(response)
                 .build());
     }
 
     @GetMapping("/expired")
-    @Operation(summary = "Get expired warranties", description = "Get all expired warranties")
-    @PreAuthorize("hasAuthority('WARRANTY_READ')")
-    public ResponseEntity<ResponseData<List<WarrantyResponseDTO>>> getExpiredWarranties() {
-
-        List<WarrantyResponseDTO> warranties = warrantyService.getExpiredWarranties();
-
-        return ResponseEntity.ok(ResponseData.<List<WarrantyResponseDTO>>builder()
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get expired warranties")
+    public ResponseEntity<ResponseData<List<WarrantyResponse>>> getExpiredWarranties() {
+        List<WarrantyResponse> response = warrantyService.getExpiredWarranties();
+        return ResponseEntity.ok(ResponseData.<List<WarrantyResponse>>builder()
                 .status(HttpStatus.OK.value())
                 .message("Expired warranties retrieved successfully")
-                .data(warranties)
+                .data(response)
                 .build());
     }
 
-    @PutMapping("/{id}/status")
-    @Operation(summary = "Update warranty status", description = "Update warranty status with notes")
-    @PreAuthorize("hasAuthority('WARRANTY_UPDATE')")
-    public ResponseEntity<ResponseData<WarrantyResponseDTO>> updateWarrantyStatus(
-            @Parameter(description = "Warranty ID") @PathVariable Long id,
-            @Parameter(description = "New status") @RequestParam Warranty.WarrantyStatus status,
-            @Parameter(description = "Status update notes") @RequestParam(required = false) String notes) {
-
-        log.info("Updating warranty status for ID: {} to {}", id, status);
-
-        WarrantyResponseDTO warranty = warrantyService.updateWarrantyStatus(id, status, notes);
-
-        return ResponseEntity.ok(ResponseData.<WarrantyResponseDTO>builder()
+    @GetMapping("/active")
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get active warranties")
+    public ResponseEntity<ResponseData<List<WarrantyResponse>>> getActiveWarranties() {
+        List<WarrantyResponse> response = warrantyService.getActiveWarranties();
+        return ResponseEntity.ok(ResponseData.<List<WarrantyResponse>>builder()
                 .status(HttpStatus.OK.value())
-                .message("Warranty status updated successfully")
-                .data(warranty)
+                .message("Active warranties retrieved successfully")
+                .data(response)
                 .build());
     }
 
-    private Long getCurrentUserId(Authentication authentication) {
-        // Extract user ID from authentication context
-        // This would depend on your JWT implementation
-        return 1L; // Placeholder - implement based on your auth system
+    @PutMapping("/{id}/void")
+    @PreAuthorize("hasAuthority('WARRANTY_UPDATE')")
+    @Operation(summary = "Void warranty")
+    public ResponseEntity<ResponseData<Void>> voidWarranty(
+            @PathVariable Long id,
+            @RequestParam String reason) {
+        warrantyService.voidWarranty(id, reason);
+        return ResponseEntity.ok(ResponseData.<Void>builder()
+                .status(HttpStatus.OK.value())
+                .message("Warranty voided successfully")
+                .build());
+    }
+
+    @PutMapping("/{id}/claim")
+    @PreAuthorize("hasAuthority('WARRANTY_UPDATE')")
+    @Operation(summary = "Claim warranty")
+    public ResponseEntity<ResponseData<Void>> claimWarranty(
+            @PathVariable Long id,
+            @RequestParam String claimReason) {
+        warrantyService.claimWarranty(id, claimReason);
+        return ResponseEntity.ok(ResponseData.<Void>builder()
+                .status(HttpStatus.OK.value())
+                .message("Warranty claimed successfully")
+                .build());
+    }
+
+    @GetMapping("/search")
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Search warranties")
+    public ResponseEntity<ResponseData<Page<WarrantyResponse>>> searchWarranties(
+            @RequestParam String keyword,
+            @PageableDefault(size = 20) Pageable pageable) {
+        Page<WarrantyResponse> response = warrantyService.searchWarranties(keyword, pageable);
+        return ResponseEntity.ok(ResponseData.<Page<WarrantyResponse>>builder()
+                .status(HttpStatus.OK.value())
+                .message("Warranties searched successfully")
+                .data(response)
+                .build());
+    }
+
+    @GetMapping("/date-range")
+    @PreAuthorize("hasAuthority('WARRANTY_VIEW')")
+    @Operation(summary = "Get warranties by date range")
+    public ResponseEntity<ResponseData<List<WarrantyResponse>>> getWarrantiesByDateRange(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        List<WarrantyResponse> response = warrantyService.getWarrantiesByDateRange(startDate, endDate);
+        return ResponseEntity.ok(ResponseData.<List<WarrantyResponse>>builder()
+                .status(HttpStatus.OK.value())
+                .message("Warranties by date range retrieved successfully")
+                .data(response)
+                .build());
+    }
+
+    @GetMapping("/statistics")
+    @PreAuthorize("hasAuthority('REPORT_VIEW')")
+    @Operation(summary = "Get warranty statistics")
+    public ResponseEntity<ResponseData<WarrantyService.WarrantyStatistics>> getWarrantyStatistics() {
+        WarrantyService.WarrantyStatistics stats = warrantyService.getWarrantyStatistics();
+        return ResponseEntity.ok(ResponseData.<WarrantyService.WarrantyStatistics>builder()
+                .status(HttpStatus.OK.value())
+                .message("Warranty statistics retrieved successfully")
+                .data(stats)
+                .build());
     }
 }

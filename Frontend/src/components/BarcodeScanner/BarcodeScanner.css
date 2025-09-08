@@ -1,0 +1,409 @@
+.barcode-scanner-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.barcode-scanner-modal {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+.scanner-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 8px;
+}
+
+.header-text h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.header-text p {
+    margin: 4px 0 0 0;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    color: #6b7280;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.close-btn:hover {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+/* Content */
+.scanner-content {
+    flex: 1;
+    overflow: auto;
+}
+
+/* Scanner Container */
+.scanning-state {
+    padding: 24px;
+}
+
+.scanner-video {
+    width: 100%;
+    max-width: 400px;
+    height: 300px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    background: #f3f4f6;
+    object-fit: cover;
+}
+
+#barcode-scanner-container {
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+/* Override html5-qrcode styles */
+#barcode-scanner-container video {
+    border-radius: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+#barcode-scanner-container canvas {
+    border-radius: 8px !important;
+}
+
+#barcode-scanner-container>div {
+    border: none !important;
+}
+
+/* Manual Input State */
+.manual-input-state {
+    padding: 24px;
+    text-align: center;
+}
+
+.manual-input-state h4 {
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.manual-input-field {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+}
+
+.manual-input-field:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+.manual-input-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.submit-btn,
+.camera-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.submit-btn {
+    background: #10b981;
+    color: white;
+}
+
+.submit-btn:hover:not(:disabled) {
+    background: #059669;
+}
+
+.submit-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+.camera-btn {
+    background: #3b82f6;
+    color: white;
+}
+
+.camera-btn:hover {
+    background: #2563eb;
+}
+
+/* Scanner Controls */
+.scanner-controls {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.start-scan-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin: 0 auto;
+}
+
+.start-scan-btn:hover:not(:disabled) {
+    background: #2563eb;
+}
+
+.start-scan-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+.manual-input-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 12px auto 0;
+}
+
+.manual-input-btn:hover {
+    background: #e5e7eb;
+    border-color: #9ca3af;
+}
+
+/* Instructions */
+.scanning-instructions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    margin-top: 16px;
+}
+
+.instruction-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #4b5563;
+}
+
+.instruction-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Error State */
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    text-align: center;
+}
+
+.error-state h4 {
+    margin: 16px 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.error-state p {
+    margin: 0 0 24px 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.retry-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.retry-btn:hover {
+    background: #2563eb;
+}
+
+/* Success State */
+.success-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    text-align: center;
+}
+
+.success-state h4 {
+    margin: 16px 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.scanned-data {
+    margin: 16px 0 24px 0;
+    padding: 16px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.scanned-data p {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: #374151;
+    font-weight: 500;
+}
+
+.scanned-data code {
+    display: block;
+    padding: 8px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: #1f2937;
+    word-break: break-all;
+}
+
+.close-success-btn {
+    padding: 10px 24px;
+    background: #10b981;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.close-success-btn:hover {
+    background: #059669;
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+    .barcode-scanner-overlay {
+        padding: 10px;
+    }
+
+    .barcode-scanner-modal {
+        max-height: 95vh;
+    }
+
+    .scanner-header {
+        padding: 16px 20px;
+    }
+
+    .header-text h3 {
+        font-size: 16px;
+    }
+
+    .header-text p {
+        font-size: 13px;
+    }
+
+    .scanning-state {
+        padding: 20px;
+    }
+
+    .scanning-instructions {
+        padding: 12px;
+    }
+
+    .instruction-item {
+        font-size: 13px;
+    }
+}

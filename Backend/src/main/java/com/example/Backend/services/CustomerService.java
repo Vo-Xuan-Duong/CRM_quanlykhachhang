@@ -1,203 +1,345 @@
 package com.example.Backend.services;
 
-import com.example.Backend.dtos.customer.CustomerCreateDTO;
-import com.example.Backend.dtos.customer.CustomerResponseDTO;
-import com.example.Backend.dtos.customer.CustomerUpdateDTO;
-import com.example.Backend.exceptions.UserException;
-import com.example.Backend.models.Customer;
-import com.example.Backend.repositorys.CustomerRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
+import com.example.Backend.dtos.customer.CustomerCreateDTO;
+import com.example.Backend.dtos.customer.CustomerResponseDTO;
+import com.example.Backend.dtos.customer.CustomerSearchRequest;
+import com.example.Backend.dtos.customer.CustomerUpdateDTO;
+import com.example.Backend.exceptions.CustomerException;
+import com.example.Backend.models.Customer;
+import com.example.Backend.models.Tag;
+import com.example.Backend.repositorys.CustomerRepository;
+import com.example.Backend.repositorys.SalesOrderRepository;
+import com.example.Backend.repositorys.TagRepository;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
-@Slf4j
 @Transactional
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
-    private final RedisTemplate<String, Object> redisTemplate;
-    private static final String CUSTOMER_CACHE_PREFIX = "customer:";
-    private static final long CACHE_TTL = 1; // 1 hour
+    private final SalesOrderRepository salesOrderRepository;
+    private final TagRepository tagRepository;
 
+    /**
+     * Tạo khách hàng mới
+     */
     public CustomerResponseDTO createCustomer(CustomerCreateDTO createDTO) {
-        log.info("Creating new customer with phone: {}", createDTO.getPhoneNumber());
+        log.info("Creating new customer with phone: {}", createDTO.getPhone());
 
-        // Validate phone number uniqueness
-        if (customerRepository.existsByPhoneNumber(createDTO.getPhoneNumber())) {
-            throw new UserException("Phone number already exists");
-        }
-
-        // Validate email uniqueness if provided
-        if (createDTO.getEmail() != null && customerRepository.existsByEmail(createDTO.getEmail())) {
-            throw new UserException("Email already exists");
+        // Kiểm tra số điện thoại đã tồn tại
+        if (customerRepository.existsByPhone(createDTO.getPhone())) {
+            throw new CustomerException("Số điện thoại đã được sử dụng: " + createDTO.getPhone());
         }
 
         Customer customer = Customer.builder()
-                .firstName(createDTO.getFirstName())
-                .lastName(createDTO.getLastName())
-                .phoneNumber(createDTO.getPhoneNumber())
+                .fullName(createDTO.getFullName())
+                .phone(createDTO.getPhone())
                 .email(createDTO.getEmail())
-                .address(createDTO.getAddress())
-                .dateOfBirth(createDTO.getDateOfBirth())
                 .gender(createDTO.getGender())
-                .city(createDTO.getCity())
-                .district(createDTO.getDistrict())
-                .postalCode(createDTO.getPostalCode())
-                .notes(createDTO.getNotes())
-                .status(Customer.CustomerStatus.ACTIVE)
+                .address(createDTO.getAddress())
+                .notes(createDTO.getNote())
+                .tier(Customer.CustomerTier.REGULAR)
+                .isActive(true)
                 .build();
 
         Customer savedCustomer = customerRepository.save(customer);
-
-        // Cache the customer
-        cacheCustomer(savedCustomer);
-
         log.info("Customer created successfully with ID: {}", savedCustomer.getId());
-        return convertToResponseDTO(savedCustomer);
+
+        return mapToResponseDTO(savedCustomer);
     }
 
-    @Transactional(readOnly = true)
-    public CustomerResponseDTO getCustomerById(Long id) {
-        // Try to get from cache first
-        CustomerResponseDTO cachedCustomer = getCachedCustomer(id);
-        if (cachedCustomer != null) {
-            return cachedCustomer;
+    /**
+     * Cập nhật thông tin khách hàng
+     */
+    public CustomerResponseDTO updateCustomer(Long customerId, CustomerUpdateDTO updateDTO) {
+        log.info("Updating customer with ID: {}", customerId);
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với ID: " + customerId));
+
+        // Kiểm tra số điện thoại (nếu thay đổi)
+        if (updateDTO.getPhone() != null && !updateDTO.getPhone().equals(customer.getPhone())) {
+            if (customerRepository.existsByPhoneAndIdNot(updateDTO.getPhone(), customerId)) {
+                throw new CustomerException("Số điện thoại đã được sử dụng: " + updateDTO.getPhone());
+            }
+            customer.setPhone(updateDTO.getPhone());
         }
 
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new UserException("Customer not found with ID: " + id));
-
-        CustomerResponseDTO responseDTO = convertToResponseDTO(customer);
-
-        // Cache the result
-        cacheCustomerResponse(id, responseDTO);
-
-        return responseDTO;
-    }
-
-    public CustomerResponseDTO updateCustomer(Long id, CustomerUpdateDTO updateDTO) {
-        log.info("Updating customer with ID: {}", id);
-
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new UserException("Customer not found with ID: " + id));
-
-        // Validate phone number uniqueness if changed
-        if (updateDTO.getPhoneNumber() != null &&
-            !updateDTO.getPhoneNumber().equals(customer.getPhoneNumber()) &&
-            customerRepository.existsByPhoneNumber(updateDTO.getPhoneNumber())) {
-            throw new UserException("Phone number already exists");
+        // Kiểm tra email (nếu thay đổi)
+        if (updateDTO.getEmail() != null && !updateDTO.getEmail().equals(customer.getEmail())) {
+            if (customerRepository.existsByEmailAndIdNot(updateDTO.getEmail(), customerId)) {
+                throw new CustomerException("Email đã được sử dụng: " + updateDTO.getEmail());
+            }
+            customer.setEmail(updateDTO.getEmail());
         }
 
-        // Validate email uniqueness if changed
-        if (updateDTO.getEmail() != null &&
-            !updateDTO.getEmail().equals(customer.getEmail()) &&
-            customerRepository.existsByEmail(updateDTO.getEmail())) {
-            throw new UserException("Email already exists");
+        // Cập nhật các trường khác
+        if (updateDTO.getFullName() != null) {
+            customer.setFullName(updateDTO.getFullName());
+        }
+        if (updateDTO.getGender() != null) {
+            customer.setGender(updateDTO.getGender());
+        }
+        if (updateDTO.getAddress() != null) {
+            customer.setAddress(updateDTO.getAddress());
+        }
+        if (updateDTO.getNote() != null) {
+            customer.setNotes(updateDTO.getNote());
         }
 
-        // Update fields if provided
-        if (updateDTO.getFirstName() != null) customer.setFirstName(updateDTO.getFirstName());
-        if (updateDTO.getLastName() != null) customer.setLastName(updateDTO.getLastName());
-        if (updateDTO.getPhoneNumber() != null) customer.setPhoneNumber(updateDTO.getPhoneNumber());
-        if (updateDTO.getEmail() != null) customer.setEmail(updateDTO.getEmail());
-        if (updateDTO.getAddress() != null) customer.setAddress(updateDTO.getAddress());
-        if (updateDTO.getDateOfBirth() != null) customer.setDateOfBirth(updateDTO.getDateOfBirth());
-        if (updateDTO.getGender() != null) customer.setGender(updateDTO.getGender());
-        if (updateDTO.getStatus() != null) customer.setStatus(updateDTO.getStatus());
-        if (updateDTO.getCity() != null) customer.setCity(updateDTO.getCity());
-        if (updateDTO.getDistrict() != null) customer.setDistrict(updateDTO.getDistrict());
-        if (updateDTO.getPostalCode() != null) customer.setPostalCode(updateDTO.getPostalCode());
-        if (updateDTO.getNotes() != null) customer.setNotes(updateDTO.getNotes());
+        Customer savedCustomer = customerRepository.save(customer);
+        log.info("Customer updated successfully with ID: {}", savedCustomer.getId());
 
-        Customer updatedCustomer = customerRepository.save(customer);
-
-        // Update cache
-        cacheCustomer(updatedCustomer);
-
-        log.info("Customer updated successfully with ID: {}", id);
-        return convertToResponseDTO(updatedCustomer);
+        return mapToResponseDTO(savedCustomer);
     }
 
-    public void deleteCustomer(Long id) {
-        log.info("Deleting customer with ID: {}", id);
+    /**
+     * Lấy thông tin khách hàng theo ID
+     */
+    @Transactional(readOnly = true)
+    public CustomerResponseDTO getCustomerById(Long customerId) {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với ID: " + customerId));
 
-        Customer customer = customerRepository.findById(id)
-                .orElseThrow(() -> new UserException("Customer not found with ID: " + id));
+        return mapToResponseDTO(customer);
+    }
 
-        customerRepository.delete(customer);
+    /**
+     * Lấy thông tin khách hàng theo số điện thoại
+     */
+    @Transactional(readOnly = true)
+    public CustomerResponseDTO getCustomerByPhone(String phone) {
+        Customer customer = customerRepository.findByPhoneAndIsActiveTrue(phone)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với số điện thoại: " + phone));
 
-        // Remove from cache
-        removeCachedCustomer(id);
+        return mapToResponseDTO(customer);
+    }
 
-        log.info("Customer deleted successfully with ID: {}", id);
+    /**
+     * Tìm kiếm khách hàng với bộ lọc
+     */
+    @Transactional(readOnly = true)
+    public Page<CustomerResponseDTO> searchCustomers(CustomerSearchRequest searchRequest) {
+        log.info("Searching customers with criteria: {}", searchRequest);
+
+        // Tạo Pageable
+        Sort sort = Sort.by(Sort.Direction.fromString(searchRequest.getSortDirection()),
+                           searchRequest.getSortBy());
+        Pageable pageable = PageRequest.of(searchRequest.getPage(), searchRequest.getSize(), sort);
+
+        // Tìm kiếm với criteria
+        Page<Customer> customers = customerRepository.searchCustomers(
+                searchRequest.getFullName(),
+                searchRequest.getPhone(),
+                searchRequest.getEmail(),
+                searchRequest.getGender(),
+                null, // tier sẽ xử lý riêng nếu cần
+                true, // chỉ lấy khách hàng active
+                pageable
+        );
+
+        return customers.map(this::mapToResponseDTO);
     }
 
     @Transactional(readOnly = true)
-    public Page<CustomerResponseDTO> searchCustomers(String keyword, Pageable pageable) {
-        Page<Customer> customers = customerRepository.searchCustomers(keyword, pageable);
-        return customers.map(this::convertToResponseDTO);
+    public Page<CustomerResponseDTO> searchCustomersByTags(java.util.Set<String> tagNames, Pageable pageable) {
+        if (tagNames == null || tagNames.isEmpty()) {
+            return getAllActiveCustomers(pageable);
+        }
+        java.util.Set<String> lowered = tagNames.stream().filter(s -> s != null && !s.isBlank())
+                .map(String::toLowerCase).collect(java.util.stream.Collectors.toSet());
+        Page<Customer> customers = customerRepository.findByAllTagNames(lowered, lowered.size(), pageable);
+        return customers.map(this::mapToResponseDTO);
     }
 
+    /**
+     * Lấy danh sách tất cả khách hàng active
+     */
     @Transactional(readOnly = true)
-    public Page<CustomerResponseDTO> getCustomersByStatus(Customer.CustomerStatus status, Pageable pageable) {
-        Page<Customer> customers = customerRepository.findByStatus(status, pageable);
-        return customers.map(this::convertToResponseDTO);
+    public Page<CustomerResponseDTO> getAllActiveCustomers(Pageable pageable) {
+        Page<Customer> customers = customerRepository.findByIsActiveTrue(pageable);
+        return customers.map(this::mapToResponseDTO);
     }
 
+    /**
+     * Vô hiệu hóa khách hàng (soft delete)
+     */
+    public void deactivateCustomer(Long customerId) {
+        log.info("Deactivating customer with ID: {}", customerId);
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với ID: " + customerId));
+
+        customer.setIsActive(false);
+        customerRepository.save(customer);
+
+        log.info("Customer deactivated successfully with ID: {}", customerId);
+    }
+
+    /**
+     * Kích hoạt lại khách hàng
+     */
+    public void activateCustomer(Long customerId) {
+        log.info("Activating customer with ID: {}", customerId);
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với ID: " + customerId));
+
+        customer.setIsActive(true);
+        customerRepository.save(customer);
+
+        log.info("Customer activated successfully with ID: {}", customerId);
+    }
+
+    /**
+     * Gán tag cho khách hàng
+     */
+    public CustomerResponseDTO addTagToCustomer(Long customerId, String tagName) {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với ID: " + customerId));
+        Tag tag = tagRepository.findByNameIgnoreCase(tagName)
+                .orElseGet(() -> tagRepository.save(Tag.builder().name(tagName).build()));
+        if (customer.getTags() == null) {
+            customer.setTags(new java.util.HashSet<>());
+        }
+        customer.getTags().add(tag);
+        Customer saved = customerRepository.save(customer);
+        return mapToResponseDTO(saved);
+    }
+
+    /**
+     * Bỏ tag khỏi khách hàng
+     */
+    public CustomerResponseDTO removeTagFromCustomer(Long customerId, String tagName) {
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với ID: " + customerId));
+        tagRepository.findByNameIgnoreCase(tagName).ifPresent(tag -> {
+            if (customer.getTags() != null) {
+                customer.getTags().remove(tag);
+            }
+        });
+        Customer saved = customerRepository.save(customer);
+        return mapToResponseDTO(saved);
+    }
+
+    /**
+     * Nâng cấp tier khách hàng
+     */
+    public CustomerResponseDTO upgradeTier(Long customerId, Customer.CustomerTier newTier) {
+        log.info("Upgrading customer tier. ID: {}, New tier: {}", customerId, newTier);
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với ID: " + customerId));
+
+        customer.setTier(newTier);
+        Customer savedCustomer = customerRepository.save(customer);
+
+        log.info("Customer tier upgraded successfully. ID: {}, Tier: {}", customerId, newTier);
+        return mapToResponseDTO(savedCustomer);
+    }
+
+    /**
+     * Lấy thống kê khách hàng
+     */
     @Transactional(readOnly = true)
-    public List<CustomerResponseDTO> getNewCustomers(LocalDateTime startDate, LocalDateTime endDate) {
-        List<Customer> customers = customerRepository.findByCreatedAtBetween(startDate, endDate);
-        return customers.stream().map(this::convertToResponseDTO).toList();
-    }
+    public CustomerStatisticsDTO getCustomerStatistics() {
+        long totalActive = customerRepository.countActiveCustomers();
+        long regularTier = customerRepository.countByTier(Customer.CustomerTier.REGULAR);
+        long vipTier = customerRepository.countByTier(Customer.CustomerTier.VIP);
+        long potentialTier = customerRepository.countByTier(Customer.CustomerTier.POTENTIAL);
+        long newThisMonth = customerRepository.countCustomersCreatedAfter(
+                LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0)
+        );
 
-    private CustomerResponseDTO convertToResponseDTO(Customer customer) {
-        return CustomerResponseDTO.builder()
-                .id(customer.getId())
-                .firstName(customer.getFirstName())
-                .lastName(customer.getLastName())
-                .phoneNumber(customer.getPhoneNumber())
-                .email(customer.getEmail())
-                .address(customer.getAddress())
-                .dateOfBirth(customer.getDateOfBirth())
-                .gender(customer.getGender())
-                .status(customer.getStatus())
-                .city(customer.getCity())
-                .district(customer.getDistrict())
-                .postalCode(customer.getPostalCode())
-                .notes(customer.getNotes())
-                .createdAt(customer.getCreatedAt())
-                .updatedAt(customer.getUpdatedAt())
-                .totalOrders(customer.getOrders() != null ? customer.getOrders().size() : 0)
+        return CustomerStatisticsDTO.builder()
+                .totalActiveCustomers(totalActive)
+                .regularTierCount(regularTier)
+                .vipTierCount(vipTier)
+                .potentialTierCount(potentialTier)
+                .newCustomersThisMonth(newThisMonth)
                 .build();
     }
 
-    private void cacheCustomer(Customer customer) {
-        String key = CUSTOMER_CACHE_PREFIX + customer.getId();
-        redisTemplate.opsForValue().set(key, convertToResponseDTO(customer), CACHE_TTL, TimeUnit.HOURS);
+    /**
+     * Chuyển đổi Customer entity thành CustomerResponseDTO
+     */
+    private CustomerResponseDTO mapToResponseDTO(Customer customer) {
+        Long customerId = customer.getId();
+
+        Long totalOrders = 0L;
+        BigDecimal totalSpent = BigDecimal.ZERO;
+        LocalDateTime lastOrderDate = null;
+
+        try {
+            if (customerId != null) {
+                Long counted = salesOrderRepository.countCompletedOrdersByCustomer(customerId);
+                totalOrders = counted != null ? counted : 0L;
+
+                BigDecimal spent = salesOrderRepository.getTotalSpentByCustomer(customerId);
+                totalSpent = spent != null ? spent : BigDecimal.ZERO;
+
+                lastOrderDate = salesOrderRepository.getLastOrderDateByCustomer(customerId)
+                        .orElse(null);
+            }
+        } catch (Exception ex) {
+            log.warn("Failed to enrich customer aggregates for ID {}: {}", customerId, ex.getMessage());
+        }
+
+        return CustomerResponseDTO.builder()
+                .id(customerId)
+                .fullName(customer.getFullName())
+                .phone(customer.getPhone())
+                .email(customer.getEmail())
+                .birthDate(customer.getBirthDate())
+                .gender(customer.getGender())
+                .tier(customer.getTier())
+                .fullAddress(customer.getAddress())
+                .note(customer.getNotes())
+                .createdAt(customer.getCreatedAt())
+                .updatedAt(customer.getUpdatedAt())
+                .totalOrders(totalOrders != null ? totalOrders.intValue() : 0)
+                .totalSpent(totalSpent.doubleValue())
+                .lastOrderDate(lastOrderDate)
+                .loyaltyPoints(customer.getLoyaltyPoints())
+                .build();
     }
 
-    private void cacheCustomerResponse(Long id, CustomerResponseDTO responseDTO) {
-        String key = CUSTOMER_CACHE_PREFIX + id;
-        redisTemplate.opsForValue().set(key, responseDTO, CACHE_TTL, TimeUnit.HOURS);
+    public void hardDeleteCustomer(Long customerId) {
+        log.info("Hard deleting customer with ID: {}", customerId);
+
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new CustomerException("Không tìm thấy khách hàng với ID: " + customerId));
+
+        customerRepository.delete(customer);
+        log.info("Customer hard deleted successfully with ID: {}", customerId);
     }
 
-    private CustomerResponseDTO getCachedCustomer(Long id) {
-        String key = CUSTOMER_CACHE_PREFIX + id;
-        return (CustomerResponseDTO) redisTemplate.opsForValue().get(key);
-    }
-
-    private void removeCachedCustomer(Long id) {
-        String key = CUSTOMER_CACHE_PREFIX + id;
-        redisTemplate.delete(key);
+    /**
+     * DTO cho thống kê khách hàng
+     */
+    @lombok.Data
+    @lombok.Builder
+    @lombok.NoArgsConstructor
+    @lombok.AllArgsConstructor
+    public static class CustomerStatisticsDTO {
+        private Long totalActiveCustomers;
+        private Long regularTierCount;
+        private Long vipTierCount;
+        private Long potentialTierCount;
+        private Long newCustomersThisMonth;
     }
 }

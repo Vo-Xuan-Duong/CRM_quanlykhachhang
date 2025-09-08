@@ -1,0 +1,755 @@
+.digital-warranty {
+    margin-top: 32px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+}
+
+/* Loading State */
+.digital-warranty-loading {
+    margin-top: 32px;
+    padding: 40px 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+    text-align: center;
+}
+
+.loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #e5e7eb;
+    border-top: 3px solid #3b82f6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes spinning {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.spinning {
+    animation: spinning 1s linear infinite;
+}
+
+/* Error State */
+.digital-warranty-error {
+    margin-top: 32px;
+    padding: 40px 20px;
+    border: 1px solid #ef4444;
+    border-radius: 8px;
+    background: #fef2f2;
+    text-align: center;
+}
+
+.error-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.error-icon {
+    color: #ef4444;
+    margin-bottom: 8px;
+}
+
+.error-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.retry-btn {
+    padding: 8px 16px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.retry-btn:hover {
+    background: #dc2626;
+}
+
+.warranty-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.warranty-header h3 {
+    margin: 0;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.api-success-icon {
+    color: #10b981;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.api-status {
+    color: #6b7280;
+    font-size: 12px;
+    padding: 4px 8px;
+    background: #f3f4f6;
+    border-radius: 4px;
+}
+
+.create-warranty-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.create-warranty-btn:hover {
+    background: #2563eb;
+}
+
+.no-warranties {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6b7280;
+}
+
+.no-warranty-icon {
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.create-first-btn {
+    padding: 10px 20px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    margin-top: 16px;
+    transition: background 0.2s;
+}
+
+.create-first-btn:hover {
+    background: #2563eb;
+}
+
+.warranty-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.warranty-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+}
+
+.warranty-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+
+.warranty-info h4 {
+    margin: 0 0 8px 0;
+    color: #1f2937;
+    font-size: 16px;
+}
+
+.warranty-code {
+    font-size: 12px;
+    color: #3b82f6;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.product-serial {
+    font-size: 12px;
+    color: #6b7280;
+    font-family: monospace;
+}
+
+.warranty-qr {
+    position: relative;
+}
+
+.qr-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 80px;
+    min-width: 80px;
+    padding: 10px;
+}
+
+.qr-overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 2px;
+}
+
+.qr-action-btn {
+    width: 16px;
+    height: 16px;
+    border: none;
+    background: rgba(59, 130, 246, 0.9);
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+}
+
+.qr-action-btn:hover {
+    background: rgba(37, 99, 235, 1);
+    transform: scale(1.1);
+}
+
+.warranty-qr img {
+    border-radius: 4px;
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s;
+}
+
+.warranty-qr img:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+}
+
+.qr-info {
+    text-align: center;
+}
+
+.qr-info small {
+    font-size: 10px;
+    color: #6b7280;
+}
+
+.qr-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.qr-regenerate-btn,
+.qr-copy-btn {
+    width: 18px;
+    height: 18px;
+    border: none;
+    background: #f3f4f6;
+    color: #6b7280;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    border: 1px solid #e5e7eb;
+}
+
+.qr-regenerate-btn:hover {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.qr-copy-btn:hover {
+    background: #10b981;
+    color: white;
+    border-color: #10b981;
+}
+
+.qr-loading {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: #3b82f6;
+    background: #f0f9ff;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid #bfdbfe;
+}
+
+.qr-loading small {
+    font-size: 9px;
+}
+
+.warranty-details {
+    margin-bottom: 16px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.detail-row .label {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.detail-row .value {
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.warranty-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border: 1px solid;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.remaining-days {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.remaining-days.normal {
+    color: #059669;
+}
+
+.remaining-days.warning {
+    color: #f59e0b;
+}
+
+.remaining-days.expired {
+    color: #dc2626;
+}
+
+.expiry-warning {
+    font-size: 12px;
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.warranty-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+    flex: 1;
+    justify-content: center;
+}
+
+.action-btn:hover {
+    background: #f3f4f6;
+}
+
+.action-btn.view {
+    border-color: #3b82f6;
+    color: #3b82f6;
+}
+
+.action-btn.download {
+    border-color: #059669;
+    color: #059669;
+}
+
+.action-btn.send {
+    border-color: #f59e0b;
+    color: #f59e0b;
+}
+
+.send-dropdown {
+    position: relative;
+    flex: 1;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+    display: none;
+}
+
+.send-dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu button {
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.2s;
+}
+
+.dropdown-menu button:hover {
+    background: #f3f4f6;
+}
+
+.warranty-modal,
+.warranty-detail-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content.large {
+    max-width: 700px;
+}
+
+.modal-content h4 {
+    margin: 0 0 20px 0;
+    color: #1f2937;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.close-btn:hover {
+    color: #1f2937;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-family: inherit;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.cancel-btn {
+    padding: 8px 16px;
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.cancel-btn:hover {
+    background: #e5e7eb;
+}
+
+.submit-btn {
+    padding: 8px 16px;
+    background: #059669;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.submit-btn:hover:not(:disabled) {
+    background: #047857;
+}
+
+.submit-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+.warranty-detail-content {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+}
+
+.detail-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.detail-item {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 8px;
+}
+
+.qr-section {
+    text-align: center;
+}
+
+.qr-section h6 {
+    margin: 0 0 12px 0;
+    color: #1f2937;
+}
+
+.qr-detail-container {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.qr-section img {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.qr-section img:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    transform: scale(1.02);
+}
+
+.qr-actions-detail {
+    margin-top: 12px;
+}
+
+.qr-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.qr-regenerate-detail-btn,
+.qr-copy-detail-btn,
+.qr-open-detail-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+
+.qr-regenerate-detail-btn {
+    background: #3b82f6;
+    color: white;
+}
+
+.qr-regenerate-detail-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+.qr-copy-detail-btn {
+    background: #10b981;
+    color: white;
+}
+
+.qr-copy-detail-btn:hover {
+    background: #059669;
+    transform: translateY(-1px);
+}
+
+.qr-open-detail-btn {
+    background: #6366f1;
+    color: white;
+}
+
+.qr-open-detail-btn:hover {
+    background: #4f46e5;
+    transform: translateY(-1px);
+}
+
+.qr-loading-detail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    color: #3b82f6;
+    font-size: 14px;
+    padding: 12px;
+    background: #f0f9ff;
+    border-radius: 6px;
+    border: 1px solid #bfdbfe;
+}
+
+.qr-info-detail {
+    margin-top: 12px;
+    padding: 12px;
+    background: #f9fafb;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+.qr-info-detail p {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: #374151;
+}
+
+.qr-info-detail small {
+    font-size: 11px;
+    color: #6b7280;
+    font-style: italic;
+}
+
+.qr-info-detail p:last-child {
+    margin-bottom: 0;
+}
+
+.qr-info-detail small {
+    font-size: 11px;
+    color: #6b7280;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .warranty-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .warranty-card-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+    }
+
+    .warranty-detail-content {
+        grid-template-columns: 1fr;
+    }
+
+    .warranty-actions {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        flex: none;
+    }
+}

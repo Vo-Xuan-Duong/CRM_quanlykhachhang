@@ -1,106 +1,102 @@
 package com.example.Backend.models;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "warranties")
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+
 @Data
+@Entity
+@Table(name = "warranty")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Warranty {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(nullable = false, unique = true, length = 30)
-    private String warrantyNumber;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id")
-    private Order order;
+    @JoinColumn(name = "serial_unit_id")
+    private SerialUnit serialUnit;
 
-    @Column(nullable = false)
-    private LocalDate purchaseDate;
+    @NotBlank(message = "Warranty code is required")
+    @Column(name = "warranty_code", nullable = false, unique = true)
+    private String warrantyCode;
 
-    @Column(nullable = false)
-    private LocalDate warrantyStartDate;
+    @Column(name = "start_date", nullable = false)
+    private LocalDate startDate;
 
-    @Column(nullable = false)
-    private LocalDate warrantyEndDate;
+    @Column(name = "end_date", nullable = false)
+    private LocalDate endDate;
 
+    @Min(value = 1, message = "Warranty months must be positive")
     @Column(nullable = false)
-    private Integer warrantyPeriodMonths;
+    @Builder.Default
+    private Integer months = 12;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
     private WarrantyStatus status = WarrantyStatus.ACTIVE;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private WarrantyType type;
-
-    @Column(columnDefinition = "TEXT")
-    private String warrantyTerms;
+    @Column(name = "qr_image_url")
+    private String qrImageUrl;
 
     @Column(columnDefinition = "TEXT")
     private String notes;
 
-    @Column(length = 100)
-    private String serialNumber;
-
-    @Column(length = 100)
-    private String imei;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "issued_by")
-    private User issuedBy;
-
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(nullable = false)
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Getter
     public enum WarrantyStatus {
-        ACTIVE, EXPIRED, CLAIMED, VOIDED, TRANSFERRED
+        ACTIVE("active"),
+        EXPIRED("expired"),
+        VOID("void"),
+        CLAIMED("claimed");
+
+        private final String value;
+
+        WarrantyStatus(String value) {
+            this.value = value;
+        }
+
     }
 
-    public enum WarrantyType {
-        MANUFACTURER, EXTENDED, STORE, PREMIUM
-    }
-
+    // Business logic methods
     public boolean isActive() {
-        return status == WarrantyStatus.ACTIVE &&
-               LocalDate.now().isBefore(warrantyEndDate.plusDays(1));
+        return status == WarrantyStatus.ACTIVE && !isExpired();
+    }
+
+    public boolean isExpired() {
+        return LocalDate.now().isAfter(endDate);
+    }
+
+    public boolean canClaim() {
+        return isActive();
     }
 
     public long getDaysRemaining() {
-        if (status != WarrantyStatus.ACTIVE) {
+        if (isExpired()) {
             return 0;
         }
-        LocalDate now = LocalDate.now();
-        return now.isBefore(warrantyEndDate) ?
-               now.until(warrantyEndDate).getDays() : 0;
+        return java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), endDate);
     }
 }

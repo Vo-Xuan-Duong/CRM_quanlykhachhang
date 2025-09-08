@@ -1,0 +1,336 @@
+.debt-management {
+    margin-top: 32px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+}
+
+.debt-management h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #1f2937;
+}
+
+.debt-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.debt-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.debt-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 16px;
+}
+
+.debt-card.total .debt-icon {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.debt-card.overdue .debt-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.debt-card.credit .debt-icon {
+    background: #d1fae5;
+    color: #059669;
+}
+
+.debt-amount {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 4px;
+}
+
+.debt-label {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.credit-usage {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+.credit-progress {
+    margin-bottom: 24px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.progress-text {
+    text-align: center;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.debt-section {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.section-header h4 {
+    margin: 0;
+    color: #1f2937;
+}
+
+.add-payment-btn {
+    padding: 8px 16px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.add-payment-btn:hover {
+    background: #2563eb;
+}
+
+.debt-table,
+.payment-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.debt-table th,
+.debt-table td,
+.payment-table th,
+.payment-table td {
+    padding: 12px 8px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.debt-table th,
+.payment-table th {
+    background: #f9fafb;
+    font-weight: 600;
+    color: #374151;
+    font-size: 14px;
+}
+
+.invoice-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.invoice-no {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.invoice-desc {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.remaining-amount {
+    font-weight: 600;
+    color: #dc2626;
+}
+
+.payment-amount {
+    font-weight: 600;
+    color: #059669;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border: 1px solid;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.debt-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn {
+    padding: 4px 8px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.action-btn.pay {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.action-btn.pay:hover {
+    background: #bfdbfe;
+}
+
+.action-btn.remind {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.action-btn.remind:hover {
+    background: #fde68a;
+}
+
+.payment-history {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.payment-history h4 {
+    margin: 0 0 16px 0;
+    color: #1f2937;
+}
+
+.payment-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-content h4 {
+    margin: 0 0 16px 0;
+    color: #1f2937;
+}
+
+.selected-debt {
+    padding: 12px;
+    background: #f3f4f6;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    color: #374151;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-family: inherit;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.cancel-btn {
+    padding: 8px 16px;
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.cancel-btn:hover {
+    background: #e5e7eb;
+}
+
+.submit-btn {
+    padding: 8px 16px;
+    background: #059669;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.submit-btn:hover:not(:disabled) {
+    background: #047857;
+}
+
+.submit-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}

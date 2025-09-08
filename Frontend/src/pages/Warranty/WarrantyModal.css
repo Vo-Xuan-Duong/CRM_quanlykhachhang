@@ -1,0 +1,389 @@
+/* ========= Modal Overlay ========= */
+.warranty-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ========= Modal Container ========= */
+.warranty-modal-container {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-width: 600px;
+  width: 90%;
+  max-height: 90vh;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out;
+  position: relative;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ========= Modal Header ========= */
+.warranty-modal-header {
+  padding: 24px 24px 0 24px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.warranty-modal-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.warranty-modal-title::before {
+  content: '📋';
+  font-size: 28px;
+}
+
+.warranty-modal-close {
+  background: #f3f4f6;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #6b7280;
+}
+
+.warranty-modal-close:hover {
+  background: #e5e7eb;
+  color: #374151;
+  transform: scale(1.05);
+}
+
+/* ========= Modal Body ========= */
+.warranty-modal-body {
+  padding: 0 24px 24px 24px;
+  max-height: calc(90vh - 120px);
+  overflow-y: auto;
+}
+
+/* Custom scrollbar */
+.warranty-modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.warranty-modal-body::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.warranty-modal-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.warranty-modal-body::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ========= Form Enhancements ========= */
+.warranty-create-container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.warranty-create-container h2 {
+  display: none; /* Hide original title since we have modal title */
+}
+
+/* ========= Form Grid ========= */
+.warranty-modal-body .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+/* ========= Input Styling ========= */
+.warranty-modal-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.warranty-modal-body .label-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.warranty-modal-body input,
+.warranty-modal-body textarea {
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  outline: none;
+  background: #f9fafb;
+}
+
+.warranty-modal-body input:focus,
+.warranty-modal-body textarea:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.warranty-modal-body input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.warranty-modal-body input[type="number"]::-webkit-outer-spin-button,
+.warranty-modal-body input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ========= Error States ========= */
+.warranty-modal-body .error {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.warranty-modal-body .error::before {
+  content: '⚠️';
+  font-size: 12px;
+}
+
+.warranty-modal-body input.error-input {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+/* ========= Button Group ========= */
+.warranty-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.warranty-modal-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  outline: none;
+}
+
+.warranty-modal-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.warranty-modal-btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.warranty-modal-btn-secondary:hover:not(:disabled) {
+  background: #e5e7eb;
+  transform: translateY(-1px);
+}
+
+.warranty-modal-btn-primary {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+.warranty-modal-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.5);
+}
+
+.warranty-modal-btn-primary:active {
+  transform: translateY(0);
+}
+
+/* ========= Loading Spinner ========= */
+.warranty-modal-btn .spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========= Success Animation ========= */
+.warranty-modal-success {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.warranty-modal-success-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  animation: bounce 0.5s ease-out;
+}
+
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  40%, 43% {
+    transform: translate3d(0, -20px, 0);
+  }
+  70% {
+    transform: translate3d(0, -10px, 0);
+  }
+  90% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.warranty-modal-success-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #059669;
+  margin-bottom: 8px;
+}
+
+.warranty-modal-success-message {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* ========= Responsive Design ========= */
+@media (max-width: 640px) {
+  .warranty-modal-container {
+    width: 95%;
+    margin: 20px;
+  }
+  
+  .warranty-modal-header {
+    padding: 20px 20px 0 20px;
+  }
+  
+  .warranty-modal-body {
+    padding: 0 20px 20px 20px;
+  }
+  
+  .warranty-modal-body .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .warranty-modal-title {
+    font-size: 20px;
+  }
+  
+  .warranty-modal-actions {
+    flex-direction: column-reverse;
+  }
+  
+  .warranty-modal-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ========= Dark Mode Support ========= */
+@media (prefers-color-scheme: dark) {
+  .warranty-modal-overlay {
+    background: rgba(0, 0, 0, 0.7);
+  }
+  
+  .warranty-modal-container {
+    background: #1f2937;
+    color: #f9fafb;
+  }
+  
+  .warranty-modal-header {
+    border-bottom-color: #374151;
+  }
+  
+  .warranty-modal-title {
+    color: #f9fafb;
+  }
+  
+  .warranty-modal-close {
+    background: #374151;
+    color: #9ca3af;
+  }
+  
+  .warranty-modal-close:hover {
+    background: #4b5563;
+    color: #f3f4f6;
+  }
+  
+  .warranty-modal-body input,
+  .warranty-modal-body textarea {
+    background: #374151;
+    border-color: #4b5563;
+    color: #f9fafb;
+  }
+  
+  .warranty-modal-body input:focus,
+  .warranty-modal-body textarea:focus {
+    background: #374151;
+    border-color: #60a5fa;
+  }
+}

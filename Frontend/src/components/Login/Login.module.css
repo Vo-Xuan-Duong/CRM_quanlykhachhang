@@ -1,0 +1,169 @@
+/* ========= Tokens ========= */
+:root{
+  --bg:#ffffff;
+  --card:#fff;
+  --text:#0f172a;
+  --muted:#6b7280;
+  --primary:#6366f1;
+  --primary-600:#4f46e5;
+  --ring:rgba(99,102,241,.18);
+  --border:#e5e7eb;
+  --shadow:0 10px 30px rgba(2,6,23,.08);
+}
+
+/* ========= Layout ========= */
+.loginContainer{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  background:var(--bg);
+  padding:24px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+
+/* décor nhẹ (ẩn nếu muốn) */
+.backgroundDecoration{ position:fixed; inset:0; pointer-events:none; z-index:0; display:none; }
+.decorationCircle1, .decorationCircle2{ position:absolute; border-radius:9999px; filter:blur(60px); opacity:.07; }
+.decorationCircle1{ width:420px; height:420px; left:-140px; bottom:-140px; background:#60a5fa; }
+.decorationCircle2{ width:340px; height:340px; right:-120px; top:-120px; background:#818cf8; }
+
+/* ========= Card ========= */
+.authCard{
+  position:relative; z-index:1;
+  width:min(420px, 92vw);
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:28px 26px 22px;
+}
+
+/* ========= Header ========= */
+.authHeader{ text-align:center; margin-bottom:18px; }
+.authLogo{
+  width:60px; height:60px;
+  margin:0 auto 18px;
+  display:grid; place-items:center; border-radius:16px;
+  background:#eef2ff; border:1px solid var(--border); color:var(--primary);
+}
+.logoIcon{ width:28px; height:28px; }
+.authTitle{ margin:0; color:var(--text); font-size:22px; font-weight:800; margin-top:0; }
+.authSubtitle{ margin-top:4px; color:var(--muted); font-size:13px; }
+
+/* ========= Form ========= */
+.authForm{ display:grid; gap:12px; }
+
+.inputGroup {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 9999px;           /* pill */
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+  gap: 6px;
+  padding-right: 8px;
+  margin-bottom: 16px;
+}
+.inputGroup:hover {
+  border-color: #cbd5e1;
+}
+.inputGroup:focus-within {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99,102,241,.14);
+  background: #fff;
+}
+
+.inputIcon {
+  width: 36px;
+  display: grid;
+  place-items: center;
+  color: #94a3b8;
+  margin-left: 6px;
+}
+.icon {
+  width: 20px;
+  height: 20px;
+}
+
+.authInput {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  color: #0f172a;
+  padding-right: 2px;
+  border-radius: 9999px;
+}
+.authInput::placeholder {
+  color: #9aa6b2;
+}
+
+/* chừa chỗ khi có nút mắt mật khẩu */
+.hasToggle .authInput{ padding-right:40px; }
+
+/* Toggle eye */
+.passwordToggle{
+  position:absolute; right:6px; top:50%; transform:translateY(-50%);
+  width:32px; height:32px;
+  display:grid; place-items:center;
+  border:0; background:transparent; color:#94a3b8;
+  cursor:pointer; border-radius:9999px;
+}
+.passwordToggle:hover{ background:#f1f5f9; }
+.passwordToggle:focus-visible{
+  outline:2px solid #6366f1;
+  outline-offset:2px;
+}
+
+/* Quên mật khẩu */
+.resetPasswordContainer{ display:flex; justify-content:flex-end; margin:-4px 2px 2px; }
+.resetPasswordBtn{
+  background:none; border:0; color:var(--primary-600);
+  font-size:13px; text-decoration:underline; cursor:pointer;
+}
+
+/* Submit (gradient gọn trong card) */
+.authSubmitBtn{
+  height:44px; border-radius:12px; border:0; cursor:pointer;
+  color:#fff; font-weight:700; font-size:15px; width:100%;
+  background:linear-gradient(90deg, #6d78ff, #7a8cff);
+  box-shadow:0 8px 18px rgba(99,102,241,.28);
+  transition:filter .15s, transform .05s ease;
+  display:block;
+}
+.authSubmitBtn:hover{ filter:brightness(0.98); }
+.authSubmitBtn:active{ transform:translateY(1px); }
+.authSubmitBtn:disabled{ opacity:.7; cursor:not-allowed; }
+
+/* Divider */
+.divider{ margin:12px 0 8px; position:relative; text-align:center; }
+.divider::before,.divider::after{
+  content:""; position:absolute; top:50%; width:38%; height:1px;
+  background:#e6eaf5; transform:translateY(-50%);
+}
+.divider::before{ left:0; } .divider::after{ right:0; }
+.dividerText{ display:inline-block; padding:0 10px; font-size:12px; color:#8a94a6; background:#fff; }
+
+/* Footer switch */
+.authSwitch{ text-align:center; margin-top:10px; }
+.switchText{ font-size:13px; color:var(--muted); }
+.switchBtn{
+  background:none; border:0; padding:0 4px; color:var(--primary-600);
+  cursor:pointer; font-weight:700;
+}
+.switchBtn:hover{ text-decoration:underline; }
+
+/* Error state (nếu cần) */
+.inputGroup.error{
+  border-color:#f87171;
+  box-shadow:0 0 0 4px rgba(248,113,113,.2);
+}
+
+/* Mobile */
+@media (max-width:420px){
+  .authCard{ padding:22px 18px; }
+}

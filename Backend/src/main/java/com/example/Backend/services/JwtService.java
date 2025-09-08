@@ -2,10 +2,13 @@ package com.example.Backend.services;
 
 import com.example.Backend.enums.TokenType;
 import com.example.Backend.models.RefreshToken;
+import com.example.Backend.models.User;
 import com.example.Backend.repositorys.RefreshTokenRepository;
+import com.example.Backend.repositorys.UserRepository;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -14,8 +17,10 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
     @Value("${jwt.secret.access}")
     private String SECRET_ACCESS;
@@ -29,10 +34,7 @@ public class JwtService {
     private String ISSUER;
 
     private final RefreshTokenRepository refreshTokenRepository;
-
-    public JwtService(RefreshTokenRepository refreshTokenRepository) {
-        this.refreshTokenRepository = refreshTokenRepository;
-    }
+    private final UserRepository userRepository;
 
     public String generateToken(UserDetails userDetails, String tokenId, TokenType tokenType) {
         String token = Jwts.builder()
@@ -46,10 +48,19 @@ public class JwtService {
                 .compact();
 
         if(tokenType == TokenType.REFRESH_TOKEN) {
-            refreshTokenRepository.save(new RefreshToken(tokenId, token, LocalDateTime.now()));
+
+            User user = userRepository.findByUsername(userDetails.getUsername())
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+            RefreshToken refreshToken = RefreshToken.builder()
+                    .id(tokenId)
+                    .refreshToken(token)
+                    .user(user)
+                    .createAt(LocalDateTime.now())
+                    .updateAt(LocalDateTime.now())
+                    .build();
+            refreshTokenRepository.save(refreshToken);
         }
-
-
 
         return token;
     }
@@ -65,9 +76,9 @@ public class JwtService {
 
     private SecretKey getSecretKey(TokenType tokenType) {
         if (tokenType == TokenType.ACCESS_TOKEN) {
-            return Keys.hmacShaKeyFor(SECRET_ACCESS.getBytes(StandardCharsets.UTF_8));
+            return Keys.hmacShaKeyFor(SECRET_ACCESS.getBytes());
         } else if (tokenType == TokenType.REFRESH_TOKEN) {
-            return Keys.hmacShaKeyFor(SECRET_REFRESH.getBytes(StandardCharsets.UTF_8));
+            return Keys.hmacShaKeyFor(SECRET_REFRESH.getBytes());
         }
         throw new IllegalArgumentException("Invalid token type");
     }
@@ -86,6 +97,15 @@ public class JwtService {
         Claims claims = extractClaims(token, tokenType);
         String username = claims.getSubject();
         return (username.equals(userDetails.getUsername()) && !isExpired(token, tokenType));
+    }
+
+    public boolean verifyToken(String token, TokenType tokenType) {
+        try {
+            extractClaims(token, tokenType);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public String extractName(String token, TokenType tokenType) {

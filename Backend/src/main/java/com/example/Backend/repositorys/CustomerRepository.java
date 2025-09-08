@@ -1,106 +1,98 @@
 package com.example.Backend.repositorys;
 
-import com.example.Backend.dtos.report.CustomerReportDto;
-import com.example.Backend.models.Customer;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import com.example.Backend.models.Customer;
 
 @Repository
-public interface CustomerRepository extends JpaRepository<Customer, Long> {
+public interface CustomerRepository extends JpaRepository<Customer, Long>, JpaSpecificationExecutor<Customer> {
 
-    Optional<Customer> findByPhoneNumber(String phoneNumber);
-
+    // Tìm kiếm cơ bản
+    Optional<Customer> findByPhone(String phone);
     Optional<Customer> findByEmail(String email);
+    Optional<Customer> findByPhoneAndIsActiveTrue(String phone);
 
-    boolean existsByPhoneNumber(String phoneNumber);
+    // Tìm kiếm theo trạng thái
+    Page<Customer> findByIsActiveTrue(Pageable pageable);
+    Page<Customer> findByIsActiveFalse(Pageable pageable);
 
+    // Tìm kiếm theo tier
+    List<Customer> findByTier(Customer.CustomerTier tier);
+
+    // Tìm kiếm theo thời gian
+    List<Customer> findByCreatedAtBetween(LocalDateTime start, LocalDateTime end);
+
+    // Kiểm tra tồn tại
+    boolean existsByPhone(String phone);
     boolean existsByEmail(String email);
+    boolean existsByPhoneAndIdNot(String phone, Long id);
+    boolean existsByEmailAndIdNot(String email, Long id);
 
-    List<Customer> findByStatus(Customer.CustomerStatus status);
+    // Thống kê
+    @Query("SELECT COUNT(c) FROM Customer c WHERE c.isActive = true")
+    long countActiveCustomers();
 
+    @Query("SELECT COUNT(c) FROM Customer c WHERE c.tier = :tier")
+    long countByTier(@Param("tier") Customer.CustomerTier tier);
+
+    @Query("SELECT COUNT(c) FROM Customer c WHERE c.createdAt >= :date")
+    long countCustomersCreatedAfter(@Param("date") LocalDateTime date);
+
+    // Additional methods for statistics
+    long countByIsActiveTrue();
+    
+    long countByCreatedAtAfter(LocalDateTime date);
+    
+    long countByCreatedAtBetween(LocalDateTime startDate, LocalDateTime endDate);
+
+    // Tìm kiếm nâng cao
     @Query("SELECT c FROM Customer c WHERE " +
-           "(:keyword IS NULL OR :keyword = '' OR " +
-           "LOWER(c.firstName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(c.lastName) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "c.phoneNumber LIKE CONCAT('%', :keyword, '%') OR " +
-           "LOWER(c.email) LIKE LOWER(CONCAT('%', :keyword, '%')))")
-    Page<Customer> searchCustomers(@Param("keyword") String keyword, Pageable pageable);
+           "(:fullName IS NULL OR LOWER(c.fullName) LIKE LOWER(CONCAT('%', :fullName, '%'))) AND " +
+           "(:phone IS NULL OR c.phone LIKE CONCAT('%', :phone, '%')) AND " +
+           "(:email IS NULL OR LOWER(c.email) LIKE LOWER(CONCAT('%', :email, '%'))) AND " +
+           "(:gender IS NULL OR c.gender = :gender) AND " +
+           "(:tier IS NULL OR c.tier = :tier) AND " +
+           "c.isActive = :isActive")
+    Page<Customer> searchCustomers(
+        @Param("fullName") String fullName,
+        @Param("phone") String phone,
+        @Param("email") String email,
+        @Param("gender") Customer.Gender gender,
+        @Param("tier") Customer.CustomerTier tier,
+        @Param("isActive") Boolean isActive,
+        Pageable pageable
+    );
 
-    @Query("SELECT c FROM Customer c WHERE c.status = :status")
-    Page<Customer> findByStatus(@Param("status") Customer.CustomerStatus status, Pageable pageable);
+    // Filter customers who contain ALL given tag names
+    @Query("SELECT DISTINCT c FROM Customer c JOIN c.tags t WHERE LOWER(t.name) IN :tagNames GROUP BY c HAVING COUNT(DISTINCT t.name) = :tagCount")
+    Page<Customer> findByAllTagNames(@Param("tagNames") Set<String> lowerTagNames,
+                                     @Param("tagCount") long tagCount,
+                                     Pageable pageable);
 
-    @Query("SELECT c FROM Customer c WHERE c.city = :city")
-    List<Customer> findByCity(@Param("city") String city);
+    @Query("SELECT c.id, c.fullName, c.tier, COUNT(so), SUM(so.total) FROM Customer c " +
+           "LEFT JOIN SalesOrder so ON c.id = so.customer.id " +
+           "WHERE so.status = 'PAID' AND so.orderDate BETWEEN :startDate AND :endDate " +
+           "GROUP BY c.id, c.fullName, c.tier ORDER BY SUM(so.total) DESC")
+    List<Object[]> getTopCustomersByRevenue(@Param("startDate") java.time.LocalDate startDate, @Param("endDate") java.time.LocalDate endDate);
 
-    @Query("SELECT c FROM Customer c WHERE c.createdAt BETWEEN :startDate AND :endDate")
-    List<Customer> findByCreatedAtBetween(@Param("startDate") LocalDateTime startDate,
-                                        @Param("endDate") LocalDateTime endDate);
+    @Query("SELECT FUNCTION('YEAR', c.createdAt), FUNCTION('MONTH', c.createdAt), COUNT(c) FROM Customer c " +
+           "WHERE c.createdAt >= :startDate AND c.createdAt < :endDate " +
+           "GROUP BY FUNCTION('YEAR', c.createdAt), FUNCTION('MONTH', c.createdAt) ORDER BY FUNCTION('YEAR', c.createdAt), FUNCTION('MONTH', c.createdAt)")
+    List<Object[]> getMonthlyCustomerGrowth(@Param("startDate") java.time.LocalDate startDate, @Param("endDate") java.time.LocalDate endDate);
 
-    // Statistics queries for reports
-    @Query("SELECT COUNT(c) FROM Customer c WHERE c.status = :status")
-    Long countByStatus(@Param("status") String status);
-
-    @Query("SELECT COUNT(c) FROM Customer c WHERE c.createdAt >= :startDate AND c.createdAt <= :endDate")
-    Long countCustomersByPeriod(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
-
-    // Customer report query
-    @Query(value = """
-        SELECT 
-            c.id as customerId,
-            CONCAT(c.first_name, ' ', c.last_name) as customerName,
-            c.phone_number as phoneNumber,
-            c.email as email,
-            COUNT(o.id) as totalOrders,
-            COALESCE(SUM(o.final_amount), 0) as totalSpent,
-            MAX(o.created_at) as lastOrderDate,
-            c.created_at as registrationDate,
-            c.status as customerStatus,
-            CASE 
-                WHEN COALESCE(SUM(o.final_amount), 0) >= 10000000 THEN 'VIP'
-                WHEN COALESCE(SUM(o.final_amount), 0) >= 5000000 THEN 'REGULAR'
-                ELSE 'NEW'
-            END as customerSegment
-        FROM customers c
-        LEFT JOIN orders o ON c.id = o.customer_id AND o.status = 'DELIVERED'
-        GROUP BY c.id, c.first_name, c.last_name, c.phone_number, c.email, c.created_at, c.status
-        ORDER BY 
-            CASE WHEN :sortBy = 'totalSpent' AND :sortDirection = 'DESC' THEN COALESCE(SUM(o.final_amount), 0) END DESC,
-            CASE WHEN :sortBy = 'totalSpent' AND :sortDirection = 'ASC' THEN COALESCE(SUM(o.final_amount), 0) END ASC,
-            CASE WHEN :sortBy = 'totalOrders' AND :sortDirection = 'DESC' THEN COUNT(o.id) END DESC,
-            CASE WHEN :sortBy = 'totalOrders' AND :sortDirection = 'ASC' THEN COUNT(o.id) END ASC,
-            CASE WHEN :sortBy = 'registrationDate' AND :sortDirection = 'DESC' THEN c.created_at END DESC,
-            CASE WHEN :sortBy = 'registrationDate' AND :sortDirection = 'ASC' THEN c.created_at END ASC,
-            c.id
-        LIMIT :limit OFFSET :offset
-        """, nativeQuery = true)
-    List<Object[]> getCustomerReportNative(@Param("limit") int limit,
-                                          @Param("offset") int offset,
-                                          @Param("sortBy") String sortBy,
-                                          @Param("sortDirection") String sortDirection);
-
-    // Default method implementation
-    default List<CustomerReportDto> getCustomerReport(int page, int size, String sortBy, String sortDirection) {
-        int offset = page * size;
-        List<Object[]> results = getCustomerReportNative(size, offset, sortBy, sortDirection);
-        return results.stream().map(row -> CustomerReportDto.builder()
-                .customerId(((Number) row[0]).longValue())
-                .customerName((String) row[1])
-                .phoneNumber((String) row[2])
-                .email((String) row[3])
-                .totalOrders(((Number) row[4]).longValue())
-                .totalSpent((java.math.BigDecimal) row[5])
-                .lastOrderDate(row[6] != null ? ((java.sql.Timestamp) row[6]).toLocalDateTime() : null)
-                .registrationDate(((java.sql.Timestamp) row[7]).toLocalDateTime())
-                .customerStatus((String) row[8])
-                .customerSegment((String) row[9])
-                .build()).toList();
-    }
+    @Query("SELECT c.createdAt, COUNT(c) FROM Customer c " +
+           "WHERE c.createdAt >= :startDate AND c.createdAt < :endDate " +
+           "GROUP BY c.createdAt ORDER BY c.createdAt")
+    List<Object[]> getDailyNewCustomers(@Param("startDate") java.time.LocalDate startDate, @Param("endDate") java.time.LocalDate endDate);
 }

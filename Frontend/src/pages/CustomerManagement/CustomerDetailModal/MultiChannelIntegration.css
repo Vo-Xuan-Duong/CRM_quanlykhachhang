@@ -1,0 +1,261 @@
+.multichannel-integration {
+    margin-top: 32px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+}
+
+.multichannel-integration h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #1f2937;
+}
+
+.channel-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.channel-tab {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 140px;
+}
+
+.channel-tab:hover {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.channel-tab.active {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 1px #3b82f6;
+}
+
+.channel-tab.connected {
+    border-left: 4px solid #10b981;
+}
+
+.channel-tab.disconnected {
+    border-left: 4px solid #ef4444;
+}
+
+.channel-icon {
+    font-size: 20px;
+}
+
+.channel-info {
+    flex: 1;
+}
+
+.channel-name {
+    font-weight: 500;
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.connection-status {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.channel-content {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.channel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+}
+
+.customer-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.customer-name {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.customer-id {
+    font-size: 12px;
+    color: #6b7280;
+    font-family: monospace;
+}
+
+.last-contact {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.channel-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background: white;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.2s;
+}
+
+.action-btn:hover {
+    background: #f3f4f6;
+}
+
+.chat-container {
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-history {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.chat-message {
+    max-width: 70%;
+}
+
+.chat-message.incoming {
+    align-self: flex-start;
+}
+
+.chat-message.outgoing {
+    align-self: flex-end;
+}
+
+.message-content {
+    padding: 8px 12px;
+    border-radius: 12px;
+    word-wrap: break-word;
+}
+
+.chat-message.incoming .message-content {
+    background: #f3f4f6;
+    color: #1f2937;
+}
+
+.chat-message.outgoing .message-content {
+    background: #3b82f6;
+    color: white;
+}
+
+.message-time {
+    font-size: 10px;
+    color: #6b7280;
+    margin-top: 4px;
+    text-align: right;
+}
+
+.chat-message.incoming .message-time {
+    text-align: left;
+}
+
+.chat-input {
+    display: flex;
+    padding: 12px 16px;
+    border-top: 1px solid #e5e7eb;
+    background: #f8fafc;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    outline: none;
+    margin-right: 8px;
+}
+
+.chat-input input:focus {
+    border-color: #3b82f6;
+}
+
+.send-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.send-btn:hover:not(:disabled) {
+    background: #2563eb;
+}
+
+.send-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+.disconnected-channel {
+    padding: 40px 20px;
+    text-align: center;
+    color: #6b7280;
+}
+
+.disconnect-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.disconnected-channel h4 {
+    margin: 0 0 8px 0;
+    color: #1f2937;
+}
+
+.disconnected-channel p {
+    margin-bottom: 20px;
+}
+
+.connect-btn {
+    padding: 10px 20px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.connect-btn:hover {
+    background: #2563eb;
+}

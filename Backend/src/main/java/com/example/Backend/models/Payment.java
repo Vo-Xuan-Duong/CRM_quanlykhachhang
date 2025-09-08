@@ -1,38 +1,32 @@
 package com.example.Backend.models;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "payments")
+import jakarta.persistence.*;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
 @Data
+@Entity
+@Table(name = "payment")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Payment {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 30)
-    private String paymentNumber;
-
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id", nullable = false)
-    private Order order;
+    @JoinColumn(name = "order_id", nullable = false, columnDefinition = "varchar(50)")
+    private SalesOrder order;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
-
+    @NotNull
+    @DecimalMin(value = "0.01", message = "Amount must be positive")
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
@@ -43,84 +37,52 @@ public class Payment {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
-    private PaymentStatus status = PaymentStatus.PENDING;
+    private PaymentStatus status = PaymentStatus.COMPLETED;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private PaymentType type;
-
-    @Column(length = 100)
-    private String transactionId;
-
-    @Column(length = 100)
-    private String referenceNumber;
-
-    @Column(length = 100)
-    private String cardLastFourDigits;
-
-    @Column(length = 50)
-    private String cardType;
-
-    @Column(length = 100)
-    private String bankName;
-
-    @Column(length = 100)
-    private String gatewayResponse;
+    @Column(name = "paid_at", nullable = false)
+    @Builder.Default
+    private LocalDateTime paidAt = LocalDateTime.now();
 
     @Column(columnDefinition = "TEXT")
     private String notes;
 
-    @Column
-    private LocalDateTime processedAt;
+    private String urlQRMomo;
 
-    @Column
-    private LocalDateTime refundedAt;
-
-    @Column(precision = 12, scale = 2)
-    private BigDecimal refundAmount;
-
-    @Column(columnDefinition = "TEXT")
-    private String refundReason;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "processed_by")
-    private User processedBy;
-
-    @CreationTimestamp
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(nullable = false)
-    private LocalDateTime updatedAt;
-
+    @Getter
     public enum PaymentMethod {
-        CASH, CREDIT_CARD, DEBIT_CARD, BANK_TRANSFER, E_WALLET,
-        QR_CODE, INSTALLMENT, CRYPTO, CHECK
+        CASH("cash"),
+        CARD("card"),
+        TRANSFER("transfer");
+
+        private final String value;
+
+        PaymentMethod(String value) {
+            this.value = value;
+        }
+
     }
 
+    @Getter
     public enum PaymentStatus {
-        PENDING, PROCESSING, COMPLETED, FAILED, CANCELLED,
-        REFUNDED, PARTIAL_REFUNDED, CHARGEBACK
+        PENDING("pending"),
+        COMPLETED("completed"),
+        FAILED("failed"),
+        CANCELLED("cancelled");
+
+        private final String value;
+
+        PaymentStatus(String value) {
+            this.value = value;
+        }
+
     }
 
-    public enum PaymentType {
-        FULL_PAYMENT, PARTIAL_PAYMENT, DEPOSIT, INSTALLMENT,
-        REFUND, ADVANCE_PAYMENT
-    }
-
+    // Business logic methods
     public boolean isCompleted() {
         return status == PaymentStatus.COMPLETED;
     }
 
-    public boolean canBeRefunded() {
-        return status == PaymentStatus.COMPLETED && refundedAt == null;
-    }
-
-    public BigDecimal getRefundableAmount() {
-        if (!canBeRefunded()) {
-            return BigDecimal.ZERO;
-        }
-        return refundAmount != null ? amount.subtract(refundAmount) : amount;
+    public boolean canCancel() {
+        return status == PaymentStatus.PENDING;
     }
 }
